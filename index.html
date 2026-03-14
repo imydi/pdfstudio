@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F0F2F5;--bg1:#FFFFFF;--bg2:#F5F7FA;--bg3:#EAECF0;--bg4:#DDE1E8;
+  --border:#DDE1E8;--border2:#C8CDD8;--border3:#A8B0C0;
+  --blue:#2563EB;--blue-lt:#EEF3FD;--blue-bd:#BFCFFA;
+  --red:#D4001A;--red-lt:#FEF2F2;--red-bd:#FECACA;
+  --green:#16A34A;--green-lt:#F0FDF4;--green-bd:#86EFAC;
+  --amber:#D97706;--amber-lt:#FFFBEB;--amber-bd:#FDE68A;
+  --purple:#7C3AED;--purple-lt:#F5F0FF;--purple-bd:#DDD6FE;
+  --text:#1A1D23;--text2:#4A5268;--text3:#8892A8;--text4:#B0B8CC;
+  --r:8px;--r2:12px;
+  --shadow:0 1px 4px rgba(0,0,0,0.07),0 4px 12px rgba(0,0,0,0.05);
+  --shadow2:0 2px 8px rgba(0,0,0,0.10),0 8px 28px rgba(0,0,0,0.08);
+  --font:'Inter',sans-serif;--display:'Syne',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.app{display:grid;grid-template-columns:340px 1fr 300px;grid-template-rows:58px 1fr;height:100vh}
+
+/* ── HEADER ── */
+header{grid-column:1/-1;background:var(--bg1);border-bottom:2px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;box-shadow:0 1px 4px rgba(0,0,0,0.06);z-index:20}
+.logo{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-0.04em;color:var(--text);display:flex;align-items:center;gap:10px}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.btn-gen{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;background:var(--red);color:#fff;border:none;border-radius:var(--r);font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;box-shadow:0 2px 8px rgba(212,0,26,0.22);margin-left:auto}
+.btn-gen:hover{background:#b80016}
+.btn-gen:disabled{opacity:0.45;cursor:not-allowed}
+
+/* ── LEFT PANEL ── */
+.left-panel{background:var(--bg1);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.lib-drop-overlay{position:absolute;inset:0;background:rgba(37,99,235,0.06);border:3px dashed var(--blue);border-radius:10px;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;color:var(--blue);pointer-events:none;opacity:0;transition:opacity .2s}
+.lib-drop-overlay.show{opacity:1}
+
+/* ── PRODUCTS SECTION ── */
+.products-section{flex-shrink:0;border-bottom:2px solid var(--border);background:var(--bg2)}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px}
+.section-title{font-family:var(--display);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.11em;color:var(--text3)}
+.products-list{padding:0 8px 10px;display:flex;flex-direction:column;gap:3px;max-height:180px;overflow-y:auto}
+.products-list::-webkit-scrollbar{width:4px}
+.products-list::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+.prod-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg1);cursor:pointer;transition:all .15s;user-select:none}
+.prod-row:hover{border-color:var(--border2);background:#fff;box-shadow:var(--shadow)}
+.prod-row.active{border-color:var(--blue);background:var(--blue-lt);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.prod-row-icon{width:32px;height:32px;border-radius:7px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;transition:background .15s}
+.prod-row.active .prod-row-icon{background:rgba(37,99,235,0.15)}
+.prod-row-info{flex:1;min-width:0}
+.prod-row-name{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-row.active .prod-row-name{color:var(--blue)}
+.prod-row-count{font-size:11px;color:var(--text3);margin-top:1px}
+.prod-row.active .prod-row-count{color:rgba(37,99,235,0.7)}
+.prod-row-actions{display:flex;gap:3px;flex-shrink:0;opacity:0;transition:opacity .15s}
+.prod-row:hover .prod-row-actions{opacity:1}
+.prod-row-btn{background:none;border:1px solid var(--border);border-radius:5px;color:var(--text3);cursor:pointer;font-size:11px;padding:2px 7px;font-family:var(--font);transition:all .12s}
+.prod-row-btn:hover{border-color:var(--border2);background:var(--bg3);color:var(--text)}
+.prod-row-btn.del:hover{border-color:var(--red-bd);background:var(--red-lt);color:var(--red)}
+.prod-empty{padding:14px 16px;font-size:13px;color:var(--text4);text-align:center}
+.prod-filter-bar{display:flex;align-items:center;gap:8px;padding:6px 12px 10px;font-size:12px;color:var(--blue);font-weight:600}
+.prod-filter-clear{background:none;border:none;cursor:pointer;font-size:11px;color:var(--text3);padding:2px 6px;border-radius:4px;font-family:var(--font)}
+.prod-filter-clear:hover{background:var(--bg3);color:var(--text)}
+
+/* ── LIBRARY SECTION ── */
+.library-section{display:flex;flex-direction:column;overflow:hidden;flex:1}
+.lib-topbar{padding:10px 16px 8px;flex-shrink:0;display:flex;flex-direction:column;gap:8px}
+.lib-topbar-row{display:flex;align-items:center;justify-content:space-between}
+.lib-scroll{flex:1;overflow-y:auto;padding:6px 10px 10px}
+.lib-scroll::-webkit-scrollbar{width:4px}
+.lib-scroll::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:8px 12px 8px 34px;font-family:var(--font);font-size:13px;color:var(--text);outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--blue);background:#fff}
+.search-wrap input::placeholder{color:var(--text4)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+
+/* Category */
+.cat-block{margin-bottom:4px}
+.cat-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r);cursor:pointer;user-select:none;transition:all .12s;border:1.5px solid transparent}
+.cat-head:hover{background:var(--bg2);border-color:var(--border)}
+.cat-head.open{background:var(--bg2);border-color:var(--border)}
+.cat-arrow{font-size:9px;color:var(--text3);transition:transform .2s;width:10px;flex-shrink:0}
+.cat-arrow.open{transform:rotate(90deg)}
+.cat-icon{font-size:15px;flex-shrink:0}
+.cat-name{font-size:13px;font-weight:600;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-name-input{background:transparent;border:none;border-bottom:2px solid var(--blue);font-family:var(--font);font-size:13px;font-weight:600;color:var(--text);outline:none;width:100%}
+.cat-count{font-size:11px;color:var(--text3);background:var(--bg3);padding:2px 7px;border-radius:10px;flex-shrink:0;font-weight:500}
+.cat-del{background:none;border:none;color:var(--text4);cursor:pointer;font-size:12px;padding:2px 4px;border-radius:4px;opacity:0;flex-shrink:0;transition:opacity .15s}
+.cat-head:hover .cat-del{opacity:1}
+.cat-del:hover{color:var(--red);background:var(--red-lt)}
+.cat-body{display:none;padding:2px 0 4px 10px}
+.cat-body.open{display:block}
+
+/* Library file card */
+.lib-file-card{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;border:1.5px solid transparent;margin:2px 1px;transition:all .12s;background:var(--bg1);cursor:default}
+.lib-file-card:hover{background:#fff;border-color:var(--border);box-shadow:var(--shadow)}
+.lib-file-card.dragging{opacity:0.3}
+.lfc-thumb-url{background:var(--blue-lt);border-color:var(--blue-bd);color:var(--blue);font-size:15px}
+.lfc-thumb{width:32px;height:38px;background:var(--blue-lt);border:1.5px solid var(--blue-bd);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--blue);flex-shrink:0;cursor:grab;letter-spacing:0.03em;user-select:none}
+.lfc-thumb:active{cursor:grabbing}
+.lfc-info{flex:1;min-width:0;cursor:grab;user-select:none}
+.lfc-info:active{cursor:grabbing}
+.lfc-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.lfc-meta{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
+.lfc-cat-badge{font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px;background:var(--bg3);color:var(--text3);white-space:nowrap}
+.lfc-path{font-size:10px;color:var(--text4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.lfc-actions{display:flex;gap:3px;align-items:center;flex-shrink:0}
+.lfc-btn{background:var(--bg2);border:1.5px solid var(--border);border-radius:5px;color:var(--text3);cursor:pointer;font-size:11px;padding:3px 7px;font-family:var(--font);transition:all .12s;opacity:0}
+.lib-file-card:hover .lfc-btn{opacity:1}
+.lfc-btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg3)}
+.lfc-btn.del:hover{border-color:var(--red-bd);color:var(--red);background:var(--red-lt)}
+.lfc-add{width:28px;height:28px;border-radius:50%;background:var(--green-lt);border:1.5px solid var(--green-bd);color:var(--green);font-size:18px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;line-height:1}
+.lfc-add:hover{background:var(--green);color:#fff;border-color:var(--green);transform:scale(1.12);box-shadow:0 2px 8px rgba(22,163,74,0.3)}
+.lfc-add:active{transform:scale(0.95)}
+
+.cat-add-row{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;font-size:12px;color:var(--text3);cursor:pointer;border:1.5px dashed var(--border2);margin:4px 2px 0;transition:all .15s}
+.cat-add-row:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+.lib-empty-state{padding:30px 16px;text-align:center;color:var(--text3);font-size:14px;line-height:2.2}
+.lib-bottom-bar{padding:10px 12px;border-top:1px solid var(--border);flex-shrink:0;display:flex;flex-direction:column;gap:6px}
+
+/* ── BUILD ── */
+.build{display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.build-bar{padding:11px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;background:var(--bg1);box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.build-lbl{font-family:var(--display);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.09em;color:var(--text3)}
+.bar-sep{width:1px;height:20px;background:var(--border)}
+.build-scroll{flex:1;overflow-y:auto;padding:18px}
+.build-scroll::-webkit-scrollbar{width:6px}
+.build-scroll::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+.drop-zone{border:2px dashed var(--border2);border-radius:var(--r2);padding:40px 24px;text-align:center;background:var(--bg1);box-shadow:var(--shadow);transition:all .2s}
+.drop-zone.active{border-color:var(--blue);background:var(--blue-lt)}
+.dz-icon{font-size:36px;margin-bottom:10px;display:block;opacity:0.5}
+.dz-h{font-family:var(--display);font-size:16px;font-weight:700;color:var(--text2);margin-bottom:5px}
+.dz-p{font-size:13px;line-height:1.7;color:var(--text3)}
+.build-list{display:flex;flex-direction:column;gap:5px}
+.drop-ind{height:3px;background:var(--blue);border-radius:2px;box-shadow:0 0 8px rgba(37,99,235,0.35);margin:1px 0}
+.bitem{display:flex;align-items:center;gap:11px;padding:12px 15px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg1);box-shadow:var(--shadow);transition:all .15s}
+.bitem:hover{border-color:var(--border2);box-shadow:var(--shadow2)}
+.bitem.ghost{opacity:0.2;pointer-events:none}
+.bi-drag{color:var(--text4);cursor:grab;font-size:15px;flex-shrink:0}
+.bi-drag:active{cursor:grabbing}
+.bi-icon{width:36px;height:42px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;letter-spacing:0.03em}
+.t-file{background:var(--blue-lt);color:var(--blue);border:1.5px solid var(--blue-bd)}
+.t-sep{background:var(--amber-lt);color:var(--amber);border:1.5px solid var(--amber-bd)}
+.t-cover{background:var(--red-lt);color:var(--red);border:1.5px solid var(--red-bd)}
+.t-toc{background:var(--purple-lt);color:var(--purple);border:1.5px solid var(--purple-bd)}
+.bi-info{flex:1;min-width:0}
+.bi-title{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bi-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.bi-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;flex-shrink:0}
+.bi-actions{display:flex;gap:3px;align-items:center;flex-shrink:0}
+.bi-btn{background:var(--bg2);border:1.5px solid var(--border);border-radius:5px;color:var(--text3);cursor:pointer;font-size:11px;padding:3px 8px;font-family:var(--font);font-weight:500;transition:all .12s}
+.bi-btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg3)}
+.bi-btn.edit:hover{border-color:var(--blue-bd);color:var(--blue);background:var(--blue-lt)}
+.bi-btn.del:hover{border-color:var(--red-bd);color:var(--red);background:var(--red-lt)}
+.bi-btn:disabled{opacity:0.25;cursor:not-allowed}
+
+/* ── RIGHT PANEL ── */
+.right-panel{background:var(--bg1);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.right-panel::-webkit-scrollbar{width:4px}
+.right-panel::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+.acc-sec{border-bottom:1px solid var(--border)}
+.acc-hd{display:flex;align-items:center;gap:11px;padding:14px 16px;cursor:pointer;user-select:none;transition:background .12s}
+.acc-hd:hover{background:var(--bg2)}
+.acc-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.acc-ttl{font-size:14px;font-weight:600;color:var(--text);flex:1}
+.acc-arr{font-size:10px;color:var(--text3);transition:transform .2s}
+.acc-arr.open{transform:rotate(180deg)}
+.acc-bd{display:none;padding:0 16px 16px}
+.acc-bd.open{display:block}
+.page-prev{width:100%;border-radius:var(--r);border:1.5px solid var(--border);background:#fff;position:relative;overflow:hidden;margin-bottom:14px}
+.pp-bt,.pp-bb{position:absolute;left:0;right:0;height:4px;background:#AAAAAA}
+.pp-bt{top:0}.pp-bb{bottom:0}
+.pp-bl,.pp-br{position:absolute;top:0;bottom:0;width:4px;background:#AAAAAA}
+.pp-bl{left:0}.pp-br{right:0}
+.pp-c{padding:14px 16px 14px 18px;position:relative;z-index:1}
+.pp-lbl{font-size:9px;font-weight:700;color:#D4001A;text-transform:uppercase;letter-spacing:0.09em;margin-bottom:4px}
+.pp-title{font-size:14px;font-weight:700;color:#1A1A1A;line-height:1.3;margin-bottom:3px}
+.pp-sub{font-size:11px;font-weight:600;color:#333}
+.f-row{margin-bottom:12px}
+.f-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;display:block}
+.f-input{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:9px 11px;font-family:var(--font);font-size:14px;color:var(--text);outline:none;transition:border-color .2s}
+.f-input:focus{border-color:var(--blue);background:#fff}
+.f-input::placeholder{color:var(--text4)}
+.radio-group{display:flex;gap:6px}
+.radio-opt input{display:none}
+.radio-opt label{display:block;padding:6px 12px;border-radius:6px;border:1.5px solid var(--border);font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s;font-weight:500}
+.radio-opt input:checked+label{border-color:var(--blue);background:var(--blue-lt);color:var(--blue)}
+.btn-add-build{width:100%;padding:10px;border-radius:var(--r);border:none;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:2px}
+.btn-add-cv{background:var(--red-lt);color:var(--red);border:1.5px solid var(--red-bd)}
+.btn-add-cv:hover{background:var(--red);color:#fff}
+.btn-add-toc{background:var(--purple-lt);color:var(--purple);border:1.5px solid var(--purple-bd)}
+.btn-add-toc:hover{background:var(--purple);color:#fff}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.tog-row:last-child{border-bottom:none}
+.tog-label{font-size:14px;color:var(--text2);font-weight:500}
+.tog{position:relative;width:40px;height:22px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.tog-track{position:absolute;inset:0;background:var(--bg4);border-radius:22px;cursor:pointer;transition:background .2s;border:1.5px solid var(--border2)}
+.tog input:checked+.tog-track{background:var(--blue);border-color:var(--blue)}
+.tog-track::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.tog input:checked+.tog-track::after{transform:translateX(16px)}
+
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(15,20,35,0.5);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(2px)}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg1);border:1.5px solid var(--border2);border-radius:var(--r2);box-shadow:var(--shadow2);display:flex;flex-direction:column;max-height:88vh;overflow:hidden}
+.modal-hd{padding:18px 20px 14px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border)}
+.modal-ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.modal-hd h3{font-family:var(--display);font-size:17px;font-weight:700;flex:1;color:var(--text)}
+.modal-body{padding:18px 20px;overflow-y:auto;flex:1}
+.modal-body::-webkit-scrollbar{width:4px}
+.modal-body::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+.modal-ft{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;align-items:center}
+
+/* Category assign dialog */
+.cat-assign-list{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:200px;overflow-y:auto}
+.cat-assign-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r);border:1.5px solid var(--border);cursor:pointer;transition:all .15s;font-size:14px;font-weight:500;color:var(--text2)}
+.cat-assign-item:hover{border-color:var(--blue);background:var(--blue-lt);color:var(--blue)}
+.cat-assign-item.selected{border-color:var(--blue);background:var(--blue);color:#fff}
+.cat-assign-item .cai-icon{font-size:16px;flex-shrink:0}
+.cat-assign-new{border-style:dashed;color:var(--green);border-color:var(--green-bd)}
+.cat-assign-new:hover{border-color:var(--green);background:var(--green-lt);color:var(--green)}
+
+/* Product file checklist */
+.pfc-list{display:flex;flex-direction:column;gap:3px;max-height:280px;overflow-y:auto;border:1.5px solid var(--border);border-radius:var(--r);padding:6px}
+.pfc-list::-webkit-scrollbar{width:4px}
+.pfc-list::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+.pfc-group-label{padding:5px 8px 2px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3)}
+.pfc-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;border:1.5px solid transparent;cursor:pointer;transition:all .12s}
+.pfc-item:hover{background:var(--bg2);border-color:var(--border)}
+.pfc-item.on{background:var(--blue-lt);border-color:var(--blue-bd)}
+.pfc-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue);flex-shrink:0;cursor:pointer}
+.pfc-item-name{font-size:13px;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+
+/* Sep preview */
+.sep-prev-box{width:100%;height:108px;border-radius:var(--r);border:1.5px solid var(--border);background:#fff;position:relative;display:flex;flex-direction:column;justify-content:center;padding:16px 20px;margin-bottom:16px;overflow:hidden}
+.spb-bt,.spb-bb{position:absolute;left:0;right:0;height:4px;background:#AAAAAA}
+.spb-bt{top:0}.spb-bb{bottom:0}
+.spb-bl,.spb-br{position:absolute;top:0;bottom:0;width:4px;background:#AAAAAA}
+.spb-bl{left:0}.spb-br{right:0}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r);border:none;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-ghost{background:transparent;border:1.5px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--border3);color:var(--text);background:var(--bg2)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:#1d4ed8}
+.btn-amber{background:var(--amber-lt);color:var(--amber);border:1.5px solid var(--amber-bd);font-weight:600}
+.btn-amber:hover{background:#FEF3C7}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px}
+.btn-full{width:100%;justify-content:center}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--text);color:#fff;padding:10px 18px;border-radius:var(--r);font-size:14px;box-shadow:var(--shadow2);opacity:0;transition:all .22s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--green)}
+.toast.err{background:var(--red)}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:rot .6s linear infinite;display:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ── DOWNLOAD MODAL ── */
+.dl-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.dl-tab{padding:9px 16px;font-size:13px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.dl-tab:hover{color:var(--text2)}
+.dl-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.dl-panel{display:none}.dl-panel.active{display:block}
+.url-list-input{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:10px 12px;font-family:var(--font);font-size:13px;color:var(--text);outline:none;resize:vertical;min-height:100px;transition:border-color .2s;line-height:1.6}
+.url-list-input:focus{border-color:var(--blue);background:#fff}
+.url-list-input::placeholder{color:var(--text4)}
+.scrape-result-list{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow-y:auto;border:1.5px solid var(--border);border-radius:var(--r);padding:6px;margin-top:10px}
+.scrape-result-list::-webkit-scrollbar{width:4px}
+.scrape-result-list::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+.scrape-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;border:1.5px solid transparent;cursor:pointer;transition:all .12s}
+.scrape-item:hover{background:var(--bg2);border-color:var(--border)}
+.scrape-item.on{background:var(--blue-lt);border-color:var(--blue-bd)}
+.scrape-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue);flex-shrink:0}
+.scrape-item-name{font-size:13px;font-weight:500;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scrape-item-url{font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.dl-progress{margin-top:12px;display:none}
+.dl-progress-bar-wrap{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.dl-progress-bar{height:100%;background:var(--blue);border-radius:3px;transition:width .3s}
+.dl-status{font-size:12px;color:var(--text3)}
+.rename-dialog{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:12px;margin-top:12px;display:none}
+.rename-dialog.show{display:block}
+
+/* ── DOWNLOAD MODAL ── */
+.dl-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.dl-tab{padding:9px 16px;font-size:13px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.dl-tab:hover{color:var(--text2)}
+.dl-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.dl-panel{display:none}.dl-panel.active{display:block}
+.url-list-input{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:10px 12px;font-family:var(--font);font-size:13px;color:var(--text);outline:none;resize:vertical;min-height:100px;transition:border-color .2s;line-height:1.6}
+.url-list-input:focus{border-color:var(--blue);background:#fff}
+.url-list-input::placeholder{color:var(--text4)}
+.scrape-result-list{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow-y:auto;border:1.5px solid var(--border);border-radius:var(--r);padding:6px;margin-top:10px}
+.scrape-result-list::-webkit-scrollbar{width:4px}
+.scrape-result-list::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+.scrape-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;border:1.5px solid transparent;cursor:pointer;transition:all .12s}
+.scrape-item:hover{background:var(--bg2);border-color:var(--border)}
+.scrape-item.on{background:var(--blue-lt);border-color:var(--blue-bd)}
+.scrape-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue);flex-shrink:0}
+.scrape-item-info{flex:1;min-width:0}
+.scrape-item-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scrape-item-url{font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl-progress{margin-top:12px;display:none}
+.dl-progress-bar-wrap{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.dl-progress-bar{height:100%;background:var(--blue);border-radius:3px;transition:width .3s}
+.dl-status{font-size:12px;color:var(--text3);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header>
+  <div class="logo"><div class="logo-dot"></div>PDF Studio</div>
+  <span style="font-size:13px;color:var(--text3);margin-left:6px">Document Builder</span>
+  <button class="btn-gen" id="genBtn" onclick="generate()">
+    <div class="spin" id="genSpin"></div>
+    <span id="genLbl">⬇ Generate PDF</span>
+  </button>
+</header>
+
+<!-- LEFT PANEL -->
+<aside class="left-panel" id="leftPanel">
+  <div class="lib-drop-overlay" id="libDropOverlay">
+    <span style="font-size:28px">📄</span>
+    Drop PDF files to add to library
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="products-section">
+    <div class="section-header">
+      <span class="section-title">Products</span>
+      <button class="btn btn-ghost btn-xs" onclick="openNewProduct()">＋ New Product</button>
+    </div>
+    <div id="productsList" class="products-list"></div>
+    <div id="prodEmptyMsg" class="prod-empty">No products yet — click ＋ New Product to create one</div>
+  </div>
+
+  <!-- LIBRARY -->
+  <div class="library-section">
+    <div class="lib-topbar">
+      <div class="lib-topbar-row">
+        <span class="section-title">
+          Library
+          <span id="libFilterBadge" style="display:none;font-size:10px;font-weight:600;color:var(--blue);background:var(--blue-lt);padding:1px 7px;border-radius:10px;margin-left:6px;text-transform:none;letter-spacing:0"></span>
+        </span>
+        <div style="display:flex;gap:5px;align-items:center">
+          <button id="clearFilterBtn" class="btn btn-ghost btn-xs" style="display:none;color:var(--text3)" onclick="clearProductFilter()">✕ All files</button>
+          <button class="btn btn-ghost btn-xs" onclick="addCategory()">＋ Category</button>
+        </div>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="libSearch" placeholder="Search files…" oninput="renderLib()">
+      </div>
+    </div>
+    <div class="lib-scroll" id="libScroll"></div>
+    <div class="lib-bottom-bar">
+      <label class="btn btn-ghost btn-full" style="cursor:pointer;font-size:13px">
+        ＋ Add PDF files from computer
+        <input type="file" accept=".pdf" multiple style="display:none" onchange="handleUpload(this,null)">
+      </label>
+      <button class="btn btn-ghost btn-full" style="font-size:13px;color:var(--blue)" onclick="openDownloadModal()">
+        🌐 Download PDFs from web
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- BUILD -->
+<div class="build">
+  <div class="build-bar">
+    <span class="build-lbl">Build</span>
+    <div class="bar-sep"></div>
+    <button class="btn btn-amber btn-sm" onclick="openAddSep()">＋ Separator Page</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-ghost btn-sm" onclick="clearBuild()">🗑 Clear</button>
+  </div>
+  <div class="build-scroll" id="buildScroll">
+    <div class="drop-zone" id="dropZone">
+      <span class="dz-icon">📂</span>
+      <div class="dz-h">Drag files here or click ＋</div>
+      <div class="dz-p">Drag files from the library, or click the green <strong>＋</strong> button on any file.<br>Use <strong>＋ Separator Page</strong> to divide sections.</div>
+    </div>
+    <div class="build-list" id="buildList"></div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<aside class="right-panel">
+  <!-- Cover Page -->
+  <div class="acc-sec">
+    <div class="acc-hd" onclick="toggleAcc('cvBd','cvArr')">
+      <div class="acc-ico" style="background:var(--red-lt)">🎨</div>
+      <span class="acc-ttl">Cover Page</span>
+      <span class="acc-arr" id="cvArr">▼</span>
+    </div>
+    <div class="acc-bd" id="cvBd">
+      <div class="page-prev" id="cvPrev" style="height:118px">
+        <div class="pp-bt"></div><div class="pp-bb"></div><div class="pp-bl"></div><div class="pp-br"></div>
+        <div class="pp-c">
+          <div class="pp-lbl" id="cvpLbl" style="display:none"></div>
+          <div class="pp-title" id="cvpTitle">Document Title</div>
+          <div class="pp-sub" id="cvpSub" style="display:none"></div>
+        </div>
+      </div>
+      <div class="f-row">
+        <label class="f-label">Category label <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text4)">(small red text)</span></label>
+        <input class="f-input" id="cvLabel" placeholder="e.g. ENGINEERING PACKAGE" oninput="updateCvPrev()">
+      </div>
+      <div class="f-row">
+        <label class="f-label">Title</label>
+        <input class="f-input" id="cvTitle" placeholder="e.g. Hilti HIT-RE 500 V4" oninput="updateCvPrev()">
+      </div>
+      <div class="f-row" style="margin-bottom:14px">
+        <label class="f-label">Subtitle</label>
+        <input class="f-input" id="cvSub" placeholder="e.g. Technical Documentation 2024" oninput="updateCvPrev()">
+      </div>
+      <button class="btn-add-build btn-add-cv" onclick="addCoverToBuild()">＋ Add Cover Page to Build</button>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <div class="acc-sec">
+    <div class="acc-hd" onclick="toggleAcc('tocBd','tocArr')">
+      <div class="acc-ico" style="background:var(--purple-lt)">📋</div>
+      <span class="acc-ttl">Table of Contents</span>
+      <span class="acc-arr" id="tocArr">▼</span>
+    </div>
+    <div class="acc-bd" id="tocBd">
+      <div class="page-prev" style="height:96px">
+        <div class="pp-bt"></div><div class="pp-bb"></div><div class="pp-bl"></div><div class="pp-br"></div>
+        <div class="pp-c">
+          <div class="pp-lbl" style="color:var(--purple)">TABLE OF CONTENTS</div>
+          <div class="pp-title" style="font-size:12px;margin-top:2px">Auto-generated — lists all sections &amp; files with page numbers</div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--text3);line-height:1.7;margin-bottom:14px">Placed after the cover page. Automatically lists all separator sections and PDF files with their page numbers.</p>
+      <button class="btn-add-build btn-add-toc" onclick="addTocToBuild()">＋ Add Table of Contents</button>
+    </div>
+  </div>
+
+  <!-- Output Options -->
+  <div class="acc-sec">
+    <div class="acc-hd" onclick="toggleAcc('optBd','optArr')">
+      <div class="acc-ico" style="background:var(--bg2)">⚙</div>
+      <span class="acc-ttl">Output Options</span>
+      <span class="acc-arr" id="optArr">▼</span>
+    </div>
+    <div class="acc-bd" id="optBd">
+      <div class="tog-row">
+        <span class="tog-label">Page numbers</span>
+        <label class="tog"><input type="checkbox" id="chkPgNums" checked><div class="tog-track"></div></label>
+      </div>
+      <div style="padding:10px 0">
+        <label class="f-label" style="margin-bottom:8px">Page number position</label>
+        <div class="radio-group">
+          <div class="radio-opt"><input type="radio" name="pgPos" id="pgL" value="left"><label for="pgL">Left</label></div>
+          <div class="radio-opt"><input type="radio" name="pgPos" id="pgC" value="center" checked><label for="pgC">Center</label></div>
+          <div class="radio-opt"><input type="radio" name="pgPos" id="pgR" value="right"><label for="pgR">Right</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+</div>
+
+<!-- CATEGORY ASSIGN MODAL (shown when adding files) -->
+<div class="overlay" id="catAssignOv">
+  <div class="modal" style="width:420px">
+    <div class="modal-hd">
+      <div class="modal-ico" style="background:var(--blue-lt)">📁</div>
+      <h3>Add to Category</h3>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--text2);margin-bottom:4px">
+        Adding <strong id="caFileName" style="color:var(--text)"></strong>
+      </p>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:12px">Which category should this file go into?</p>
+      <div class="cat-assign-list" id="catAssignList"></div>
+    </div>
+    <div class="modal-ft">
+      <span style="font-size:12px;color:var(--text3);margin-right:auto">You can always move files later</span>
+      <button class="btn btn-ghost" onclick="skipCatAssign()">Skip</button>
+    </div>
+  </div>
+</div>
+
+<!-- SEPARATOR MODAL -->
+<div class="overlay" id="sepOv">
+  <div class="modal" style="width:490px">
+    <div class="modal-hd">
+      <div class="modal-ico" style="background:var(--amber-lt)">📑</div>
+      <h3 id="sepHd">Add Separator Page</h3>
+      <button class="btn btn-ghost btn-xs" onclick="closeModal('sepOv')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sep-prev-box">
+        <div class="spb-bt"></div><div class="spb-bb"></div><div class="spb-bl"></div><div class="spb-br"></div>
+        <div style="position:relative;z-index:1">
+          <div id="spPrevLbl" style="font-size:9px;font-weight:700;color:#D4001A;text-transform:uppercase;letter-spacing:0.09em;margin-bottom:4px;display:none"></div>
+          <div id="spPrevTitle" style="font-size:16px;font-weight:700;color:#1A1A1A">Section Title</div>
+          <div id="spPrevSub" style="font-size:11px;font-weight:600;color:#333;margin-top:3px;display:none"></div>
+        </div>
+      </div>
+      <div class="f-row">
+        <label class="f-label">Category label <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text4)">(small red text above)</span></label>
+        <input class="f-input" id="spLabel" placeholder="e.g. TEST REPORTS" oninput="updateSpPrev()">
+      </div>
+      <div class="f-row">
+        <label class="f-label">Title <span style="color:var(--red)">*</span></label>
+        <input class="f-input" id="spTitle" placeholder="e.g. Hilti HIT-RE 500 V4" oninput="updateSpPrev()">
+      </div>
+      <div class="f-row" style="margin-bottom:0">
+        <label class="f-label">Subtitle</label>
+        <input class="f-input" id="spSub" placeholder="e.g. ETA-25/0448  (17.07.2025)" oninput="updateSpPrev()">
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('sepOv')">Cancel</button>
+      <button class="btn btn-blue" onclick="saveSep()"><span id="spSaveLbl">Add Separator</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="overlay" id="prodOv">
+  <div class="modal" style="width:480px">
+    <div class="modal-hd">
+      <div class="modal-ico" style="background:var(--blue-lt)">📦</div>
+      <h3 id="prodHd">New Product</h3>
+      <button class="btn btn-ghost btn-xs" onclick="closeModal('prodOv')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="f-row">
+        <label class="f-label">Product name</label>
+        <input class="f-input" id="prodName" placeholder="e.g. Hilti HIT-RE 500 V4">
+      </div>
+      <div class="f-row" style="margin-bottom:0">
+        <label class="f-label" style="margin-bottom:8px">Link files from library</label>
+        <div id="pfcList" class="pfc-list">
+          <div style="padding:12px;font-size:13px;color:var(--text3);text-align:center">No files in library yet.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('prodOv')">Cancel</button>
+      <button class="btn btn-blue" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- EDIT FILE MODAL -->
+<div class="overlay" id="editFileOv">
+  <div class="modal" style="width:500px">
+    <div class="modal-hd">
+      <div class="modal-ico" style="background:var(--blue-lt)">📄</div>
+      <h3>Edit File</h3>
+      <button class="btn btn-ghost btn-xs" onclick="closeModal('editFileOv')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="efId">
+      <div class="f-row">
+        <label class="f-label">Display name</label>
+        <input class="f-input" id="efName" placeholder="e.g. ETA-25/0448 Injection Mortar">
+      </div>
+      <div class="f-row">
+        <label class="f-label">
+          Direct PDF URL
+          <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text4);margin-left:6px">(fetched live when generating)</span>
+        </label>
+        <div style="display:flex;gap:8px">
+          <input class="f-input" id="efUrl" placeholder="https://example.com/document.pdf" style="flex:1">
+          <button class="btn btn-ghost btn-sm" onclick="validateUrl()" style="flex-shrink:0">Check</button>
+        </div>
+        <div id="efUrlStatus" style="font-size:12px;margin-top:5px;font-weight:500"></div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px">When a URL is set, it is used instead of the local file. Leave blank to use local file only.</div>
+      </div>
+      <div class="f-row" style="margin-bottom:0">
+        <label class="f-label">Local file path <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text4)">(read-only)</span></label>
+        <input class="f-input" id="efPath" readonly style="color:var(--text3);font-size:12px;font-family:monospace">
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('editFileOv')">Cancel</button>
+      <button class="btn btn-blue" onclick="saveEditFile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let lib = {categories:[], files:[], products:[]};
+let buildList = [];
+let activeProdId = null;
+let editSepIdx = null;
+let editProdId = null;
+let dragLibFid = null;
+let dragBuildIdx = null;
+
+// pending uploads queue for category assignment
+let pendingUploads = [];   // [{file, catId:null}]
+let pendingCatAssignIdx = 0;
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+  try { const r = await fetch('/api/library'); lib = await r.json(); } catch(e) {}
+  lib.products   = lib.products   || [];
+  lib.categories = lib.categories || [];
+  lib.files      = lib.files      || [];
+  renderProducts();
+  renderLib();
+  renderBuild();
+  setupLibDrop();
+  setupBuildDrop();
+}
+
+async function saveLib() {
+  try {
+    await fetch('/api/library',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lib)});
+  } catch(e) {}
+}
+
+// ── Accordion ─────────────────────────────────────────────────────────────────
+function toggleAcc(bdId, arrId) {
+  const bd = document.getElementById(bdId);
+  const arr = document.getElementById(arrId);
+  if (!bd) return;
+  bd.classList.toggle('open');
+  arr?.classList.toggle('open', bd.classList.contains('open'));
+}
+
+// ── Products ──────────────────────────────────────────────────────────────────
+function renderProducts() {
+  const el   = document.getElementById('productsList');
+  const none = document.getElementById('prodEmptyMsg');
+  if (!lib.products.length) {
+    none.style.display = '';
+    el.innerHTML = '';
+    return;
+  }
+  none.style.display = 'none';
+  el.innerHTML = lib.products.map(p => {
+    const count = (p.fileIds||[]).filter(id => lib.files.find(f=>f.id===id)).length;
+    const active = activeProdId === p.id;
+    return `<div class="prod-row ${active?'active':''}" onclick="toggleProduct('${p.id}')">
+      <div class="prod-row-icon">📦</div>
+      <div class="prod-row-info">
+        <div class="prod-row-name">${esc(p.name)}</div>
+        <div class="prod-row-count">${count} file${count!==1?'s':''} linked</div>
+      </div>
+      <div class="prod-row-actions">
+        <button class="prod-row-btn" onclick="event.stopPropagation();openEditProduct('${p.id}')" title="Edit">✏</button>
+        <button class="prod-row-btn del" onclick="event.stopPropagation();deleteProduct('${p.id}')" title="Delete">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleProduct(id) {
+  activeProdId = activeProdId === id ? null : id;
+  renderProducts();
+  updateFilterBar();
+  renderLib();
+}
+
+function clearProductFilter() {
+  activeProdId = null;
+  renderProducts();
+  updateFilterBar();
+  renderLib();
+}
+
+function updateFilterBar() {
+  const badge = document.getElementById('libFilterBadge');
+  const clearBtn = document.getElementById('clearFilterBtn');
+  if (activeProdId) {
+    const p = lib.products.find(x => x.id === activeProdId);
+    badge.textContent = p ? p.name : '';
+    badge.style.display = 'inline';
+    clearBtn.style.display = 'inline-flex';
+  } else {
+    badge.style.display = 'none';
+    clearBtn.style.display = 'none';
+  }
+}
+
+function openNewProduct() {
+  editProdId = null;
+  document.getElementById('prodHd').textContent = 'New Product';
+  document.getElementById('prodName').value = '';
+  renderPfcList(null);
+  openModal('prodOv');
+  setTimeout(() => document.getElementById('prodName').focus(), 100);
+}
+
+function openEditProduct(id) {
+  editProdId = id;
+  const p = lib.products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('prodHd').textContent = 'Edit Product';
+  document.getElementById('prodName').value = p.name;
+  renderPfcList(id);
+  openModal('prodOv');
+}
+
+function renderPfcList(prodId) {
+  const el = document.getElementById('pfcList');
+  const linked = prodId ? (lib.products.find(p=>p.id===prodId)?.fileIds||[]) : [];
+  if (!lib.files.length) {
+    el.innerHTML = '<div style="padding:14px;font-size:13px;color:var(--text3);text-align:center">No files in library yet.<br>Add PDF files first, then link them to products.</div>';
+    return;
+  }
+  let html = '';
+  const groups = [...lib.categories.map(c=>({...c})), {id:'__u', name:'Uncategorized'}];
+  groups.forEach(grp => {
+    const files = lib.files.filter(f => grp.id==='__u' ? !f.catId : f.catId===grp.id);
+    if (!files.length) return;
+    html += `<div class="pfc-group-label">${esc(grp.name)}</div>`;
+    files.forEach(f => {
+      const on = linked.includes(f.id);
+      html += `<div class="pfc-item ${on?'on':''}" data-fid="${f.id}" onclick="togglePfc(this)">
+        <input type="checkbox" value="${f.id}" ${on?'checked':''} onclick="event.stopPropagation();togglePfc(this.closest('.pfc-item'))">
+        <span class="pfc-item-name">${esc(f.name)}</span>
+      </div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+function togglePfc(row) {
+  const cb = row.querySelector('input[type=checkbox]');
+  cb.checked = !cb.checked;
+  row.classList.toggle('on', cb.checked);
+}
+
+function saveProduct() {
+  const name = document.getElementById('prodName').value.trim();
+  if (!name) { toast('Please enter a product name','err'); return; }
+  const fileIds = Array.from(document.querySelectorAll('#pfcList input[type=checkbox]:checked')).map(i => i.value).filter(Boolean);
+  if (editProdId) {
+    const p = lib.products.find(x=>x.id===editProdId);
+    if (p) { p.name=name; p.fileIds=fileIds; }
+  } else {
+    lib.products.push({id:'prod_'+Date.now(), name, fileIds});
+  }
+  saveLib(); renderProducts(); renderLib(); closeModal('prodOv');
+  toast('Product saved','ok');
+}
+
+function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  lib.products = lib.products.filter(p=>p.id!==id);
+  if (activeProdId===id) { activeProdId=null; updateFilterBar(); }
+  saveLib(); renderProducts(); renderLib();
+}
+
+// ── Library ───────────────────────────────────────────────────────────────────
+function renderLib() {
+  const q = (document.getElementById('libSearch').value||'').toLowerCase();
+  const el = document.getElementById('libScroll');
+
+  let allowedIds = null;
+  if (activeProdId) {
+    const p = lib.products.find(x=>x.id===activeProdId);
+    allowedIds = p ? (p.fileIds||[]) : [];
+  }
+
+  const visible = lib.files.filter(f =>
+    (!allowedIds || allowedIds.includes(f.id)) &&
+    (!q || f.name.toLowerCase().includes(q))
+  );
+
+  if (!lib.files.length) {
+    el.innerHTML = `<div class="lib-empty-state">📄<br>Library is empty.<br>Click <strong>＋ Add PDF files</strong> below<br>or drag &amp; drop PDFs here.</div>`;
+    return;
+  }
+  if (allowedIds && !visible.length) {
+    const p = lib.products.find(x=>x.id===activeProdId);
+    el.innerHTML = `<div class="lib-empty-state">📦<br>No files linked to<br><strong>${esc(p?.name||'this product')}</strong><br><span style="font-size:12px;color:var(--text4)">Click ✏ on the product to link files</span></div>`;
+    return;
+  }
+  if (q && !visible.length) {
+    el.innerHTML = `<div class="lib-empty-state" style="padding:20px">No results for "<strong>${esc(q)}</strong>"</div>`;
+    return;
+  }
+
+  let html = '';
+  lib.categories.forEach(cat => {
+    const files = visible.filter(f=>f.catId===cat.id);
+    if (!files.length) return;
+    html += `<div class="cat-block">
+      <div class="cat-head open" onclick="toggleCat('${cat.id}')">
+        <span class="cat-arrow open" id="ca_${cat.id}">▶</span>
+        <span class="cat-icon">📁</span>
+        <span class="cat-name" ondblclick="editCatName('${cat.id}',event)">${esc(cat.name)}</span>
+        <span class="cat-count">${files.length}</span>
+        <button class="cat-del" onclick="event.stopPropagation();deleteCat('${cat.id}')">✕</button>
+      </div>
+      <div class="cat-body open" id="cb_${cat.id}">
+        ${files.map(f=>fileCardHtml(f,cat.name)).join('')}
+        <label class="cat-add-row">
+          ＋ Add files to "${esc(cat.name)}"
+          <input type="file" accept=".pdf" multiple style="display:none" onchange="handleUploadToCat(this,'${cat.id}')">
+        </label>
+      </div>
+    </div>`;
+  });
+
+  const uncat = visible.filter(f=>!f.catId);
+  if (uncat.length) {
+    html += `<div class="cat-block">
+      <div class="cat-head open" onclick="toggleCat('__u')">
+        <span class="cat-arrow open" id="ca___u">▶</span>
+        <span class="cat-icon">📂</span>
+        <span class="cat-name" style="color:var(--text3)">Uncategorized</span>
+        <span class="cat-count">${uncat.length}</span>
+      </div>
+      <div class="cat-body open" id="cb___u">
+        ${uncat.map(f=>fileCardHtml(f,null)).join('')}
+      </div>
+    </div>`;
+  }
+
+  if (!html) {
+    el.innerHTML = `<div class="lib-empty-state">No files match your search.</div>`;
+  } else {
+    el.innerHTML = html;
+  }
+}
+
+function fileCardHtml(f, catName) {
+  const cat = catName ? `<span class="lfc-cat-badge">📁 ${esc(catName)}</span>` : '';
+  const hasUrl = !!f.url;
+  const thumb = hasUrl
+    ? `<div class="lfc-thumb" style="background:#EEF3FD;color:#2563EB;border-color:#BFCFFA;cursor:grab;font-size:14px" title="URL-linked PDF">🔗</div>`
+    : `<div class="lfc-thumb" title="Local file">PDF</div>`;
+  const src = hasUrl
+    ? `<span class="lfc-cat-badge" style="background:#EEF3FD;color:#2563EB;border:1px solid #BFCFFA">🔗 URL</span>`
+    : (f.path ? `<span class="lfc-path">${shortPath(f.path)}</span>` : `<span class="lfc-path" style="color:#f87171">No source set</span>`);
+  return `<div class="lib-file-card" id="lf_${f.id}" draggable="true"
+    ondragstart="libDragStart(event,'${f.id}')" ondragend="libDragEnd(event)">
+    ${thumb}
+    <div class="lfc-info" title="Drag to add to build">
+      <div class="lfc-name">${esc(f.name)}</div>
+      <div class="lfc-meta">${cat}${src}</div>
+    </div>
+    <div class="lfc-actions">
+      <button class="lfc-btn" onclick="openEditFile('${f.id}')" title="Edit name & URL">✏</button>
+      <button class="lfc-btn" onclick="moveFileToCat('${f.id}')" title="Move to category">📁</button>
+      <button class="lfc-btn del" onclick="deleteFile('${f.id}')" title="Remove">✕</button>
+      <button class="lfc-add" onclick="quickAdd('${f.id}')" title="Add to build">＋</button>
+    </div>
+  </div>`;
+}
+
+function quickAdd(fid) {
+  const f = lib.files.find(x=>x.id===fid);
+  if (!f) return;
+  buildList.push({type:'file',id:f.id,name:f.name});
+  renderBuild();
+  toast(`"${f.name}" added to build`,'ok');
+}
+
+function toggleCat(id) {
+  const b=document.getElementById('cb_'+id), a=document.getElementById('ca_'+id);
+  if(!b)return; const o=b.classList.toggle('open'); a?.classList.toggle('open',o);
+}
+
+function editCatName(id,e) {
+  e.stopPropagation();
+  const cat=lib.categories.find(c=>c.id===id);
+  const el=document.querySelector(`[id="ca_${id}"]`)?.closest('.cat-head')?.querySelector('.cat-name');
+  if(!cat||!el) return;
+  const inp=document.createElement('input'); inp.className='cat-name-input'; inp.value=cat.name;
+  el.replaceWith(inp); inp.focus(); inp.select();
+  const done=()=>{cat.name=inp.value.trim()||cat.name;saveLib();renderLib();};
+  inp.addEventListener('blur',done);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();if(e.key==='Escape')renderLib();});
+}
+
+function addCategory() {
+  const name=prompt('New category name (e.g. Datasheets, Test Reports):');
+  if(!name||!name.trim())return;
+  lib.categories.push({id:'cat_'+Date.now(),name:name.trim()});
+  saveLib(); renderLib();
+  toast(`Category "${name.trim()}" created`,'ok');
+}
+
+function deleteCat(id) {
+  if(!confirm('Delete this category? Files will become Uncategorized.'))return;
+  lib.files.forEach(f=>{if(f.catId===id)f.catId=null;});
+  lib.categories=lib.categories.filter(c=>c.id!==id);
+  saveLib(); renderLib();
+}
+
+function deleteFile(id) {
+  lib.files=lib.files.filter(f=>f.id!==id); saveLib(); renderLib();
+}
+
+function openEditFile(id) {
+  const f = lib.files.find(x=>x.id===id);
+  if (!f) return;
+  document.getElementById('efId').value = id;
+  document.getElementById('efName').value = f.name || '';
+  document.getElementById('efUrl').value = f.url || '';
+  document.getElementById('efPath').value = f.path || '';
+  document.getElementById('efUrlStatus').textContent = '';
+  openModal('editFileOv');
+  setTimeout(()=>document.getElementById('efName').focus(),100);
+}
+
+function saveEditFile() {
+  const id = document.getElementById('efId').value;
+  const f = lib.files.find(x=>x.id===id);
+  if (!f) return;
+  const name = document.getElementById('efName').value.trim();
+  const url  = document.getElementById('efUrl').value.trim();
+  if (name) f.name = name;
+  f.url = url;
+  saveLib(); renderLib(); closeModal('editFileOv');
+  toast('File updated', 'ok');
+}
+
+async function validateUrl() {
+  const url = document.getElementById('efUrl').value.trim();
+  if (!url) { document.getElementById('efUrlStatus').textContent = ''; return; }
+  const statusEl = document.getElementById('efUrlStatus');
+  statusEl.textContent = 'Checking…';
+  statusEl.style.color = 'var(--text3)';
+  try {
+    const r = await fetch('/api/validate_url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const d = await r.json();
+    if (d.ok) {
+      const sizeStr = d.size ? ` — ${d.size}` : '';
+      statusEl.textContent = d.isPdf ? `✓ Valid PDF link${sizeStr}` : `⚠ URL reachable but may not be a PDF`;
+      statusEl.style.color = d.isPdf ? 'var(--green)' : 'var(--amber)';
+    } else {
+      statusEl.textContent = '✕ Could not reach this URL';
+      statusEl.style.color = 'var(--red)';
+    }
+  } catch(e) {
+    statusEl.textContent = '✕ Check failed';
+    statusEl.style.color = 'var(--red)';
+  }
+}
+
+function moveFileToCat(id) {
+  if(!lib.categories.length){toast('No categories yet — create one first','err');return;}
+  const opts=['0. Uncategorized',...lib.categories.map((c,i)=>`${i+1}. ${c.name}`)].join('\n');
+  const ans=prompt('Move to category:\n'+opts+'\n\nEnter number:');
+  if(ans===null)return;
+  const n=parseInt(ans);
+  const f=lib.files.find(x=>x.id===id); if(!f)return;
+  f.catId=n===0?null:(lib.categories[n-1]?.id||f.catId);
+  saveLib(); renderLib();
+}
+
+// ── File Upload with category assignment ──────────────────────────────────────
+function setupLibDrop() {
+  const p=document.getElementById('leftPanel');
+  p.addEventListener('dragover',e=>{
+    if(e.dataTransfer.types.includes('Files')){e.preventDefault();document.getElementById('libDropOverlay').classList.add('show');}
+  });
+  p.addEventListener('dragleave',e=>{if(!p.contains(e.relatedTarget))document.getElementById('libDropOverlay').classList.remove('show');});
+  p.addEventListener('drop',e=>{
+    document.getElementById('libDropOverlay').classList.remove('show');
+    const files=Array.from(e.dataTransfer.files).filter(f=>f.name.toLowerCase().endsWith('.pdf'));
+    if(files.length){e.preventDefault();startUploadFlow(files);}
+  });
+}
+
+async function handleUpload(input, catId) {
+  const files=Array.from(input.files).filter(f=>f.name.toLowerCase().endsWith('.pdf'));
+  input.value='';
+  if(!files.length)return;
+  if(catId){
+    // Direct upload to specific category — no dialog needed
+    await doUpload(files, catId);
+  } else {
+    await startUploadFlow(files);
+  }
+}
+
+async function handleUploadToCat(input, catId) {
+  const files=Array.from(input.files).filter(f=>f.name.toLowerCase().endsWith('.pdf'));
+  input.value='';
+  if(files.length) await doUpload(files, catId);
+}
+
+async function startUploadFlow(files) {
+  // Upload all files first, then ask category for each
+  pendingUploads = [];
+  for(const file of files){
+    const fd=new FormData(); fd.append('file',file);
+    try{
+      const r=await fetch('/api/upload',{method:'POST',body:fd});
+      const d=await r.json();
+      pendingUploads.push({
+        id:'f_'+Date.now()+'_'+Math.random().toString(36).slice(2),
+        name:file.name.replace(/\.pdf$/i,''),
+        path:d.path,
+        catId:null
+      });
+    }catch(e){toast('Error uploading '+file.name,'err');}
+  }
+  if(!pendingUploads.length)return;
+
+  // If no categories exist, just add all without asking
+  if(!lib.categories.length){
+    lib.files.push(...pendingUploads);
+    saveLib(); renderLib();
+    toast(`Added ${pendingUploads.length} file(s) to library`,'ok');
+    pendingUploads=[];
+    return;
+  }
+
+  // Show category assignment dialog for first file
+  pendingCatAssignIdx=0;
+  showCatAssign();
+}
+
+async function doUpload(files, catId) {
+  let count=0;
+  for(const file of files){
+    const fd=new FormData(); fd.append('file',file);
+    try{
+      const r=await fetch('/api/upload',{method:'POST',body:fd});
+      const d=await r.json();
+      lib.files.push({
+        id:'f_'+Date.now()+'_'+Math.random().toString(36).slice(2),
+        name:file.name.replace(/\.pdf$/i,''),
+        path:d.path,
+        catId:catId||null
+      });
+      count++;
+    }catch(e){toast('Error: '+file.name,'err');}
+  }
+  if(count){saveLib();renderLib();toast(`Added ${count} file(s)`,'ok');}
+}
+
+function showCatAssign() {
+  if(pendingCatAssignIdx>=pendingUploads.length){
+    // All done — commit
+    lib.files.push(...pendingUploads);
+    saveLib(); renderLib();
+    toast(`Added ${pendingUploads.length} file(s) to library`,'ok');
+    pendingUploads=[];
+    return;
+  }
+  const f=pendingUploads[pendingCatAssignIdx];
+  document.getElementById('caFileName').textContent=f.name+'.pdf';
+
+  const listEl=document.getElementById('catAssignList');
+  listEl.innerHTML=lib.categories.map(c=>`
+    <div class="cat-assign-item" onclick="assignCat('${c.id}')">
+      <span class="cai-icon">📁</span>
+      ${esc(c.name)}
+    </div>`).join('')+`
+    <div class="cat-assign-item cat-assign-new" onclick="assignCatNew()">
+      <span class="cai-icon">＋</span>
+      Create new category…
+    </div>`;
+
+  openModal('catAssignOv');
+}
+
+function assignCat(catId) {
+  pendingUploads[pendingCatAssignIdx].catId=catId;
+  pendingCatAssignIdx++;
+  closeModal('catAssignOv');
+  // Small delay for smooth UX
+  setTimeout(showCatAssign,120);
+}
+
+function assignCatNew() {
+  closeModal('catAssignOv');
+  setTimeout(()=>{
+    const name=prompt('New category name:');
+    if(name&&name.trim()){
+      const newCat={id:'cat_'+Date.now(),name:name.trim()};
+      lib.categories.push(newCat);
+      pendingUploads[pendingCatAssignIdx].catId=newCat.id;
+    }
+    pendingCatAssignIdx++;
+    showCatAssign();
+  },100);
+}
+
+function skipCatAssign() {
+  // Leave catId as null (Uncategorized)
+  pendingCatAssignIdx++;
+  closeModal('catAssignOv');
+  setTimeout(showCatAssign,120);
+}
+
+// ── Library drag to build ─────────────────────────────────────────────────────
+function libDragStart(e,fid){
+  dragLibFid=fid; e.dataTransfer.effectAllowed='copy'; e.dataTransfer.setData('text/plain','lib:'+fid);
+  document.getElementById('lf_'+fid)?.classList.add('dragging');
+  document.getElementById('dropZone').classList.add('active');
+}
+function libDragEnd(e){
+  document.querySelectorAll('.lib-file-card').forEach(el=>el.classList.remove('dragging'));
+  document.getElementById('dropZone').classList.remove('active');
+  dragLibFid=null;
+}
+
+// ── Build drop ────────────────────────────────────────────────────────────────
+function setupBuildDrop(){
+  const sc=document.getElementById('buildScroll');
+  sc.addEventListener('dragover',e=>{e.preventDefault();showInd(e.clientY);});
+  sc.addEventListener('drop',onBDrop);
+  sc.addEventListener('dragleave',e=>{if(!sc.contains(e.relatedTarget))removeInd();});
+}
+function onBDrop(e){
+  e.preventDefault();removeInd();
+  const idx=getDropIdx(e.clientY);
+  if(dragLibFid!==null){
+    const f=lib.files.find(x=>x.id===dragLibFid);
+    if(f)buildList.splice(idx,0,{type:'file',id:f.id,name:f.name});
+    dragLibFid=null; document.getElementById('dropZone').classList.remove('active');
+  }else if(dragBuildIdx!==null){
+    const item=buildList.splice(dragBuildIdx,1)[0];
+    buildList.splice(dragBuildIdx<idx?idx-1:idx,0,item);
+    dragBuildIdx=null;
+  }
+  renderBuild();
+}
+function getDropIdx(cy){
+  const items=document.querySelectorAll('#buildList .bitem');
+  for(let i=0;i<items.length;i++){const r=items[i].getBoundingClientRect();if(cy<r.top+r.height/2)return i;}
+  return buildList.length;
+}
+function showInd(cy){
+  removeInd();
+  const list=document.getElementById('buildList'),items=list.querySelectorAll('.bitem'),idx=getDropIdx(cy);
+  const ind=document.createElement('div');ind.className='drop-ind';ind.id='dropInd';
+  if(idx<items.length)list.insertBefore(ind,items[idx]);else list.appendChild(ind);
+}
+function removeInd(){document.getElementById('dropInd')?.remove();}
+
+// ── Build item drag ───────────────────────────────────────────────────────────
+function biDragStart(e,idx){
+  dragBuildIdx=idx;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','bi:'+idx);
+  setTimeout(()=>document.querySelectorAll('#buildList .bitem')[idx]?.classList.add('ghost'),0);
+}
+function biDragEnd(){
+  document.querySelectorAll('#buildList .bitem').forEach(el=>el.classList.remove('ghost'));
+  dragBuildIdx=null;removeInd();
+}
+function moveItem(idx,dir){
+  const j=idx+dir;if(j<0||j>=buildList.length)return;
+  [buildList[idx],buildList[j]]=[buildList[j],buildList[idx]];renderBuild();
+}
+
+// ── Render build ──────────────────────────────────────────────────────────────
+function renderBuild(){
+  const list=document.getElementById('buildList');
+  document.getElementById('dropZone').style.display=buildList.length?'none':'';
+  list.innerHTML=buildList.map((item,i)=>{
+    const n=buildList.length;
+    const up=`<button class="bi-btn" ${i===0?'disabled':''} onclick="moveItem(${i},-1)">▲</button>`;
+    const dn=`<button class="bi-btn" ${i===n-1?'disabled':''} onclick="moveItem(${i},1)">▼</button>`;
+    const del=`<button class="bi-btn del" onclick="removeItem(${i})">✕</button>`;
+    if(item.type==='cover')return`<div class="bitem" draggable="true" ondragstart="biDragStart(event,${i})" ondragend="biDragEnd()">
+      <span class="bi-drag">⠿</span><div class="bi-icon t-cover">CV</div>
+      <div class="bi-info"><div class="bi-title">${esc(item.title||'Cover Page')}</div><div class="bi-sub">${esc(item.label||item.subtitle||'—')}</div></div>
+      <span class="bi-badge t-cover">Cover</span>
+      <div class="bi-actions">${up}${dn}${del}</div></div>`;
+    if(item.type==='toc_placeholder')return`<div class="bitem" draggable="true" ondragstart="biDragStart(event,${i})" ondragend="biDragEnd()">
+      <span class="bi-drag">⠿</span><div class="bi-icon t-toc">TOC</div>
+      <div class="bi-info"><div class="bi-title">Table of Contents</div><div class="bi-sub">Auto-generated</div></div>
+      <span class="bi-badge t-toc">TOC</span>
+      <div class="bi-actions">${up}${dn}${del}</div></div>`;
+    if(item.type==='separator')return`<div class="bitem" draggable="true" ondragstart="biDragStart(event,${i})" ondragend="biDragEnd()">
+      <span class="bi-drag">⠿</span><div class="bi-icon t-sep">SEP</div>
+      <div class="bi-info"><div class="bi-title">${esc(item.title||'Separator')}</div><div class="bi-sub">${esc(item.label||item.subtitle||'—')}</div></div>
+      <span class="bi-badge t-sep">Sep</span>
+      <div class="bi-actions">${up}${dn}<button class="bi-btn edit" onclick="editSep(${i})">Edit</button>${del}</div></div>`;
+    if(item.type==='file')return`<div class="bitem" draggable="true" ondragstart="biDragStart(event,${i})" ondragend="biDragEnd()">
+      <span class="bi-drag">⠿</span><div class="bi-icon t-file">PDF</div>
+      <div class="bi-info"><div class="bi-title">${esc(item.name)}</div><div class="bi-sub">${getFilePath(item.id)}</div></div>
+      <span class="bi-badge t-file">PDF</span>
+      <div class="bi-actions">${up}${dn}${del}</div></div>`;
+    return'';
+  }).join('');
+}
+function removeItem(idx){buildList.splice(idx,1);renderBuild();}
+function clearBuild(){if(buildList.length&&!confirm('Clear build list?'))return;buildList=[];renderBuild();}
+function getFilePath(id){const f=lib.files.find(x=>x.id===id);return f?.path?shortPath(f.path):'File not found';}
+
+// ── Cover ─────────────────────────────────────────────────────────────────────
+function updateCvPrev(){
+  const label=document.getElementById('cvLabel').value||'';
+  const title=document.getElementById('cvTitle').value||'Document Title';
+  const sub=document.getElementById('cvSub').value||'';
+  const lEl=document.getElementById('cvpLbl');
+  lEl.textContent=label.toUpperCase();lEl.style.display=label?'block':'none';
+  document.getElementById('cvpTitle').textContent=title;
+  const sEl=document.getElementById('cvpSub');
+  sEl.textContent=sub;sEl.style.display=sub?'block':'none';
+}
+function addCoverToBuild(){
+  const item={type:'cover',label:document.getElementById('cvLabel').value.trim(),title:document.getElementById('cvTitle').value.trim(),subtitle:document.getElementById('cvSub').value.trim()};
+  const idx=buildList.findIndex(x=>x.type==='cover');
+  if(idx>=0)buildList[idx]=item;else buildList.unshift(item);
+  renderBuild();toast('Cover page added','ok');
+}
+
+// ── TOC ───────────────────────────────────────────────────────────────────────
+function addTocToBuild(){
+  if(buildList.some(x=>x.type==='toc_placeholder')){toast('TOC already in build','err');return;}
+  const ci=buildList.findIndex(x=>x.type==='cover');
+  buildList.splice(ci>=0?ci+1:0,0,{type:'toc_placeholder'});
+  renderBuild();toast('Table of Contents added','ok');
+}
+
+// ── Separator ─────────────────────────────────────────────────────────────────
+function openAddSep(){
+  editSepIdx=null;['spLabel','spTitle','spSub'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sepHd').textContent='Add Separator Page';
+  document.getElementById('spSaveLbl').textContent='Add Separator';
+  updateSpPrev();openModal('sepOv');
+}
+function editSep(idx){
+  editSepIdx=idx;const item=buildList[idx];
+  document.getElementById('spLabel').value=item.label||'';
+  document.getElementById('spTitle').value=item.title||'';
+  document.getElementById('spSub').value=item.subtitle||'';
+  document.getElementById('sepHd').textContent='Edit Separator Page';
+  document.getElementById('spSaveLbl').textContent='Save Changes';
+  updateSpPrev();openModal('sepOv');
+}
+function saveSep(){
+  const title=document.getElementById('spTitle').value.trim();
+  if(!title){toast('Please enter a title','err');return;}
+  const item={type:'separator',label:document.getElementById('spLabel').value.trim(),title,subtitle:document.getElementById('spSub').value.trim()};
+  if(editSepIdx!==null)buildList[editSepIdx]=item;else buildList.push(item);
+  renderBuild();closeModal('sepOv');
+  toast(editSepIdx!==null?'Separator updated':'Separator added','ok');
+  editSepIdx=null;
+}
+function updateSpPrev(){
+  const label=document.getElementById('spLabel')?.value||'';
+  const title=document.getElementById('spTitle')?.value||'Section Title';
+  const sub=document.getElementById('spSub')?.value||'';
+  const lEl=document.getElementById('spPrevLbl');
+  lEl.textContent=label.toUpperCase();lEl.style.display=label?'block':'none';
+  document.getElementById('spPrevTitle').textContent=title;
+  const sEl=document.getElementById('spPrevSub');
+  sEl.textContent=sub;sEl.style.display=sub?'block':'none';
+}
+
+// ── Generate ──────────────────────────────────────────────────────────────────
+async function generate(){
+  if(!buildList.length){toast('Build list is empty','err');return;}
+  const btn=document.getElementById('genBtn');
+  btn.disabled=true;document.getElementById('genSpin').style.display='block';document.getElementById('genLbl').textContent='Generating…';
+  try{
+    const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      buildList,library:lib,
+      pageNums:document.getElementById('chkPgNums').checked,
+      pgPosition:document.querySelector('input[name="pgPos"]:checked')?.value||'center',
+      includeToc:buildList.some(x=>x.type==='toc_placeholder'),
+      tocConfig:{}
+    })});
+    if(!res.ok)throw new Error(await res.text());
+    const blob=await res.blob(),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='output.pdf';a.click();URL.revokeObjectURL(url);
+    toast('PDF downloaded!','ok');
+  }catch(e){toast('Error: '+e.message,'err');}
+  btn.disabled=false;document.getElementById('genSpin').style.display='none';document.getElementById('genLbl').textContent='⬇ Generate PDF';
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function shortPath(p){const pts=p.replace(/\\/g,'/').split('/');return pts.length<=2?p:'…/'+pts.slice(-2).join('/');}
+let _tt;
+function toast(msg,type=''){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show'+(type?' '+type:'');clearTimeout(_tt);_tt=setTimeout(()=>el.className='toast',3200);}
+['sepOv','prodOv','dlOv','renameOv'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',e=>{if(e.target.id===id)closeModal(id);});});
+init();
+</script>
+
+<!-- DOWNLOAD FROM WEB MODAL -->
+<div class="overlay" id="dlOv">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd">
+      <div class="modal-ico" style="background:var(--blue-lt)">🌐</div>
+      <h3>Download PDFs from Web</h3>
+      <button class="btn btn-ghost btn-xs" onclick="closeModal('dlOv')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="dl-tabs">
+        <div class="dl-tab active" id="dlTab0" onclick="switchDlTab(0)">Single URL</div>
+        <div class="dl-tab" id="dlTab1" onclick="switchDlTab(1)">Multiple URLs</div>
+        <div class="dl-tab" id="dlTab2" onclick="switchDlTab(2)">Scan a Webpage</div>
+      </div>
+      <div class="dl-panel active" id="dlP0">
+        <div class="f-row">
+          <label class="f-label">PDF URL</label>
+          <input class="f-input" id="dlSingleUrl" placeholder="https://example.com/document.pdf">
+        </div>
+        <div class="f-row" style="margin-bottom:0">
+          <label class="f-label">File name <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text4)">(optional)</span></label>
+          <input class="f-input" id="dlSingleName" placeholder="e.g. Hilti HIT-RE 500 V4 Datasheet">
+        </div>
+      </div>
+      <div class="dl-panel" id="dlP1">
+        <div class="f-row" style="margin-bottom:0">
+          <label class="f-label">One URL per line</label>
+          <textarea class="url-list-input" id="dlMultiUrls" placeholder="https://example.com/doc1.pdf&#10;https://example.com/doc2.pdf&#10;https://example.com/doc3.pdf"></textarea>
+        </div>
+      </div>
+      <div class="dl-panel" id="dlP2">
+        <div class="f-row">
+          <label class="f-label">Webpage URL</label>
+          <div style="display:flex;gap:8px">
+            <input class="f-input" id="dlScrapeUrl" placeholder="https://example.com/products/hit-re-500" style="flex:1">
+            <button class="btn btn-blue btn-sm" onclick="doScrape()" id="scrapeBtn">Scan</button>
+          </div>
+          <div style="font-size:12px;color:var(--text3);margin-top:5px">Scans the page and lists all PDF links found.</div>
+        </div>
+        <div id="scrapeResults" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:13px;font-weight:600;color:var(--text2)" id="scrapeCount"></span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost btn-xs" onclick="selectAllScrape(true)">All</button>
+              <button class="btn btn-ghost btn-xs" onclick="selectAllScrape(false)">None</button>
+            </div>
+          </div>
+          <div class="scrape-result-list" id="scrapeList"></div>
+        </div>
+      </div>
+      <div class="dl-progress" id="dlProgress">
+        <div class="dl-progress-bar-wrap"><div class="dl-progress-bar" id="dlProgressBar" style="width:0%"></div></div>
+        <div class="dl-status" id="dlStatus">Preparing...</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <span style="font-size:12px;color:var(--text3);margin-right:auto">Files saved to your uploads folder</span>
+      <button class="btn btn-ghost" onclick="closeModal('dlOv')">Cancel</button>
+      <button class="btn btn-blue" id="dlBtn" onclick="startDownload()">&#x2B07; Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENAME AFTER DOWNLOAD MODAL -->
+<div class="overlay" id="renameOv">
+  <div class="modal" style="width:440px">
+    <div class="modal-hd">
+      <div class="modal-ico" style="background:var(--green-lt)">&#x270F;</div>
+      <h3>Rename &amp; Categorize</h3>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:14px">
+        Just downloaded: <strong id="renameOrigName" style="color:var(--text)"></strong>
+      </p>
+      <div class="f-row">
+        <label class="f-label">Name in library</label>
+        <input class="f-input" id="renameInput" placeholder="Enter a clear display name...">
+      </div>
+      <div class="f-row" style="margin-bottom:0">
+        <label class="f-label">Category</label>
+        <div class="cat-assign-list" id="renameCatList"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <span style="font-size:12px;color:var(--text3);margin-right:auto" id="renameProgress"></span>
+      <button class="btn btn-ghost" onclick="skipRename()">Skip</button>
+      <button class="btn btn-blue" onclick="confirmRename()">Save &amp; Continue</button>
+    </div>
+  </div>
+</div>
+<script>
+// ── DOWNLOAD FROM WEB ─────────────────────────────────────────────────────────
+let activeDlTab = 0;
+let scrapeResults = [];
+let dlQueue = [];       // [{path, name}] — downloaded files waiting for rename
+let dlQueueIdx = 0;
+let dlChosenCat = null;
+
+function openDownloadModal() {
+  activeDlTab = 0;
+  switchDlTab(0);
+  document.getElementById('dlSingleUrl').value = '';
+  document.getElementById('dlSingleName').value = '';
+  document.getElementById('dlMultiUrls').value = '';
+  document.getElementById('dlScrapeUrl').value = '';
+  document.getElementById('scrapeResults').style.display = 'none';
+  document.getElementById('dlProgress').style.display = 'none';
+  document.getElementById('dlBtn').disabled = false;
+  scrapeResults = [];
+  openModal('dlOv');
+}
+
+function switchDlTab(idx) {
+  activeDlTab = idx;
+  for(let i=0;i<3;i++){
+    document.getElementById('dlTab'+i).classList.toggle('active', i===idx);
+    document.getElementById('dlP'+i).classList.toggle('active', i===idx);
+  }
+}
+
+async function doScrape() {
+  const url = document.getElementById('dlScrapeUrl').value.trim();
+  if(!url){toast('Enter a webpage URL','err');return;}
+  const btn = document.getElementById('scrapeBtn');
+  btn.textContent = 'Scanning...'; btn.disabled = true;
+  try {
+    const r = await fetch('/api/scrape_pdfs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const d = await r.json();
+    if(d.error){toast('Error: '+d.error,'err');return;}
+    scrapeResults = d.pdfs;
+    document.getElementById('scrapeCount').textContent = d.count + ' PDF' + (d.count!==1?'s':'') + ' found';
+    const list = document.getElementById('scrapeList');
+    if(!d.count){
+      list.innerHTML = '<div style="padding:12px;text-align:center;font-size:13px;color:var(--text3)">No PDF links found on this page.</div>';
+    } else {
+      list.innerHTML = d.pdfs.map((p,i) => `
+        <div class="scrape-item on" id="si_${i}" onclick="toggleScrapeItem(${i})">
+          <input type="checkbox" checked value="${i}">
+          <div class="scrape-item-info">
+            <div class="scrape-item-name">${esc(p.filename.replace(/\.pdf$/i,''))}</div>
+            <div class="scrape-item-url">${esc(p.url)}</div>
+          </div>
+        </div>`).join('');
+    }
+    document.getElementById('scrapeResults').style.display = '';
+  } catch(e){toast('Scan failed: '+e.message,'err');}
+  btn.textContent = 'Scan'; btn.disabled = false;
+}
+
+function toggleScrapeItem(i) {
+  const row = document.getElementById('si_'+i);
+  const cb = row.querySelector('input');
+  cb.checked = !cb.checked;
+  row.classList.toggle('on', cb.checked);
+}
+
+function selectAllScrape(val) {
+  scrapeResults.forEach((_,i) => {
+    const row = document.getElementById('si_'+i);
+    if(!row) return;
+    const cb = row.querySelector('input');
+    cb.checked = val; row.classList.toggle('on', val);
+  });
+}
+
+async function startDownload() {
+  const btn = document.getElementById('dlBtn');
+  btn.disabled = true;
+
+  let jobs = []; // [{url, name}]
+
+  if(activeDlTab === 0){
+    const url = document.getElementById('dlSingleUrl').value.trim();
+    const name = document.getElementById('dlSingleName').value.trim();
+    if(!url){toast('Please enter a URL','err');btn.disabled=false;return;}
+    jobs = [{url, name}];
+  } else if(activeDlTab === 1){
+    const lines = document.getElementById('dlMultiUrls').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(!lines.length){toast('Please enter at least one URL','err');btn.disabled=false;return;}
+    jobs = lines.map(url => ({url, name:''}));
+  } else {
+    const checked = Array.from(document.querySelectorAll('#scrapeList input:checked')).map(cb => parseInt(cb.value));
+    if(!checked.length){toast('Select at least one file','err');btn.disabled=false;return;}
+    jobs = checked.map(i => ({url: scrapeResults[i].url, name: scrapeResults[i].filename.replace(/\.pdf$/i,'')}));
+  }
+
+  const prog = document.getElementById('dlProgress');
+  const bar  = document.getElementById('dlProgressBar');
+  const stat = document.getElementById('dlStatus');
+  prog.style.display = '';
+
+  dlQueue = [];
+  for(let i=0; i<jobs.length; i++){
+    const job = jobs[i];
+    stat.textContent = 'Downloading ' + (i+1) + ' / ' + jobs.length + ': ' + (job.name||job.url.split('/').pop());
+    bar.style.width = Math.round((i/jobs.length)*100) + '%';
+    try {
+      const r = await fetch('/api/download_pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:job.url, name:job.name})});
+      const d = await r.json();
+      if(d.error){stat.textContent = 'Error: ' + d.error; await sleep(1200);}
+      else { dlQueue.push({path: d.path, name: d.name}); }
+    } catch(e){ stat.textContent = 'Failed: '+e.message; await sleep(1200); }
+  }
+
+  bar.style.width = '100%';
+  stat.textContent = 'Done. ' + dlQueue.length + ' file(s) downloaded.';
+  await sleep(600);
+
+  closeModal('dlOv');
+  prog.style.display = 'none';
+  btn.disabled = false;
+
+  if(dlQueue.length){
+    dlQueueIdx = 0;
+    showRenameDialog();
+  }
+}
+
+function showRenameDialog() {
+  if(dlQueueIdx >= dlQueue.length){
+    // All done — add all to library
+    saveLib(); renderLib();
+    toast(dlQueue.length + ' file(s) added to library', 'ok');
+    dlQueue = [];
+    return;
+  }
+  const item = dlQueue[dlQueueIdx];
+  document.getElementById('renameOrigName').textContent = item.name;
+  document.getElementById('renameInput').value = item.name;
+  dlChosenCat = null;
+
+  // Category list
+  const catEl = document.getElementById('renameCatList');
+  catEl.innerHTML = lib.categories.map(c => `
+    <div class="cat-assign-item" id="rcai_${c.id}" onclick="selectRenameCat('${c.id}')">
+      <span class="cai-icon">📁</span>${esc(c.name)}
+    </div>`).join('') + `
+    <div class="cat-assign-item cat-assign-new" onclick="createCatFromRename()">
+      <span class="cai-icon">＋</span>Create new category...
+    </div>`;
+
+  document.getElementById('renameProgress').textContent = (dlQueueIdx+1) + ' of ' + dlQueue.length;
+  openModal('renameOv');
+  setTimeout(()=>{ const inp=document.getElementById('renameInput'); inp.focus(); inp.select(); },120);
+}
+
+function selectRenameCat(id) {
+  dlChosenCat = id;
+  document.querySelectorAll('#renameCatList .cat-assign-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('rcai_'+id)?.classList.add('selected');
+}
+
+function createCatFromRename() {
+  const name = prompt('New category name:');
+  if(!name||!name.trim()) return;
+  const newCat = {id:'cat_'+Date.now(), name:name.trim()};
+  lib.categories.push(newCat);
+  dlChosenCat = newCat.id;
+  showRenameDialog(); // re-render list
+}
+
+function confirmRename() {
+  const item = dlQueue[dlQueueIdx];
+  item.name = document.getElementById('renameInput').value.trim() || item.name;
+  lib.files.push({
+    id: 'f_'+Date.now()+'_'+Math.random().toString(36).slice(2),
+    name: item.name,
+    path: item.path,
+    catId: dlChosenCat || null
+  });
+  dlQueueIdx++;
+  closeModal('renameOv');
+  setTimeout(showRenameDialog, 120);
+}
+
+function skipRename() {
+  const item = dlQueue[dlQueueIdx];
+  lib.files.push({
+    id: 'f_'+Date.now()+'_'+Math.random().toString(36).slice(2),
+    name: item.name,
+    path: item.path,
+    catId: null
+  });
+  dlQueueIdx++;
+  closeModal('renameOv');
+  setTimeout(showRenameDialog, 120);
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+</script>
+</body>
+</html>
